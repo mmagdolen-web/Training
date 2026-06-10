@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Phase 2 — Workout Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e0e0f;
+    --surface: #181819;
+    --surface2: #222224;
+    --surface3: #2a2a2d;
+    --accent: #e8ff47;
+    --accent2: #47d4ff;
+    --accent3: #ff6b47;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #3dcc7e;
+    --purple: #a855f7;
+    --border: rgba(255,255,255,0.07);
+    --r: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a1a1c 0%, #111112 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+  .phase-badge {
+    background: var(--accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  
+  /* DAY TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+  .tab:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+  /* CONTENT */
+  .day-panel { display: none; padding: 16px; }
+  .day-panel.active { display: block; }
+
+  /* DAY HERO */
+  .day-hero {
+    background: var(--surface);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .day-icon {
+    font-size: 32px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1.5px;
+    line-height: 1.1;
+  }
+  .day-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .day-meta {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .day-duration {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .day-duration-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-green { background: var(--green); }
+  .dot-blue { background: var(--accent2); }
+  .dot-orange { background: var(--accent3); }
+  .dot-purple { background: var(--purple); }
+  .dot-yellow { background: var(--accent); }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+  }
+  .section-timing {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* EXERCISE CARDS */
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .exercise-card:active { border-color: var(--accent2); }
+  
+  .ex-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    min-width: 22px;
+    text-align: center;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ex-sets {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .ex-tags {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-new { background: rgba(232,255,71,0.15); color: var(--accent); }
+  .tag-keep { background: rgba(61,204,126,0.15); color: var(--green); }
+  .tag-hiit { background: rgba(255,107,71,0.15); color: var(--accent3); }
+  .tag-mob { background: rgba(168,85,247,0.15); color: var(--purple); }
+
+  .ex-chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.25s;
+    margin-left: 4px;
+  }
+  .exercise-card.open .ex-chevron { transform: rotate(180deg); }
+
+  /* EXERCISE DETAIL */
+  .ex-detail {
+    display: none;
+    padding: 0 14px 14px;
+  }
+  .exercise-card.open .ex-detail { display: block; }
+
+  .ex-image-container {
+    background: var(--surface2);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .ex-image-container img {
+    width: 100%;
+    display: block;
+    max-height: 200px;
+    object-fit: cover;
+  }
+  .ex-image-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    padding: 20px 10px 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+  .ex-image-error {
+    padding: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* VISUAL CUE - illustrated description */
+  .ex-visual-cue {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .cue-icon {
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .cue-text {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #ccc;
+  }
+  .cue-text strong { color: var(--text); }
+
+  .ex-steps {
+    margin-bottom: 12px;
+  }
+  .step {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--surface3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ddd;
+  }
+
+  .ex-cues {
+    background: rgba(71,212,255,0.06);
+    border: 1px solid rgba(71,212,255,0.15);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .cues-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+  .cue-item {
+    font-size: 12px;
+    color: #ccc;
+    margin-bottom: 4px;
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .cue-item::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent2);
+    font-size: 11px;
+  }
+
+  .ex-muscles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .muscle-chip {
+    background: var(--surface3);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .muscle-chip.primary { color: var(--text); background: rgba(255,255,255,0.1); }
+
+  /* WARMUP / COOLDOWN */
+  .simple-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .simple-icon { font-size: 20px; flex-shrink: 0; }
+  .simple-name { font-size: 14px; font-weight: 500; }
+  .simple-dur { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* WARMUP SECTION */
+  .warmup-section .simple-card {
+    border-left: 3px solid var(--green);
+  }
+  /* COOLDOWN SECTION */
+  .cooldown-section .simple-card {
+    border-left: 3px solid var(--purple);
+  }
+
+  /* NOTES CARD */
+  .notes-card {
+    background: rgba(232,255,71,0.05);
+    border: 1px solid rgba(232,255,71,0.15);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    margin-top: 16px;
+  }
+  .notes-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .notes-text {
+    font-size: 13px;
+    color: #bbb;
+    line-height: 1.6;
+  }
+
+  /* WEEK HEADER */
+  .week-selector {
+    display: flex;
+    gap: 6px;
+    padding: 14px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .week-selector::-webkit-scrollbar { display: none; }
+  .week-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .week-btn.active {
+    background: var(--surface2);
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* PROGRESS */
+  .phase-info {
+    padding: 14px 16px 0;
+  }
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 8px;
+    overflow: hidden;
+    height: 6px;
+    margin-top: 8px;
+    margin-bottom: 5px;
+  }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    height: 100%;
+    border-radius: 8px;
+    width: 0%;
+    transition: width 1s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* FEEDBACK MODAL */
+  .feedback-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232,255,71,0.3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 200;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">MIŠO · TRAINING</div>
+    <div class="phase-badge">Phase 2</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchDay('mon')">MON 💪</div>
+    <div class="tab" onclick="switchDay('wed')">WED 🔙</div>
+    <div class="tab" onclick="switchDay('fri')">FRI ⚡</div>
+  </div>
+</div>
+
+<!-- WEEK SELECTOR -->
+<div class="week-selector">
+  <div class="week-btn active" onclick="setWeek(1,this)">Week 5</div>
+  <div class="week-btn" onclick="setWeek(2,this)">Week 6</div>
+  <div class="week-btn" onclick="setWeek(3,this)">Week 7</div>
+  <div class="week-btn" onclick="setWeek(4,this)">Week 8</div>
+</div>
+
+<div class="phase-info">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label">
+    <span>Phase 2 · Weeks 5–8</span>
+    <span id="progressLabel">Week 5 of 8</span>
+  </div>
+</div>
+
+<!-- ===================== MONDAY ===================== -->
+<div class="day-panel active" id="panel-mon">
+  <div class="day-hero">
+    <div class="day-icon">💪</div>
+    <div>
+      <div class="day-title">PUSH & CORE</div>
+      <div class="day-sub">Monday · Upper Body</div>
+    </div>
+    <div class="day-meta">
+      <div class="day-duration">50'</div>
+      <div class="day-duration-label">total</div>
+    </div>
+  </div>
+
+  <!-- WARMUP -->
+  <div class="section-header">
+    <div class="section-dot dot-green"></div>
+    <div class="section-label">Warm-Up</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="warmup-section">
+    <div class="simple-card"><div class="simple-icon">🐱</div><div class="simple-name">Cat-Cow</div><div class="simple-dur">8 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">💫</div><div class="simple-name">Arm Circles</div><div class="simple-dur">10 each</div></div>
+    <div class="simple-card"><div class="simple-icon">🪱</div><div class="simple-name">Inchworm</div><div class="simple-dur">4 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">🔄</div><div class="simple-name">Hip Circles</div><div class="simple-dur">10 each</div></div>
+    <div class="simple-card"><div class="simple-icon">🧎</div><div class="simple-name">Kneeling T-Spine Rotation</div><div class="simple-dur">6 each</div></div>
+  </div>
+
+  <!-- MAIN WORKOUT -->
+  <div class="section-header">
+    <div class="section-dot dot-blue"></div>
+    <div class="section-label">Main Workout</div>
+    <div class="section-timing">40 min · 3 rounds</div>
+  </div>
+
+  <!-- EXERCISE CARDS MONDAY -->
+
+  <!-- 1. Push-up -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">Push-Up</div>
+        <div class="ex-sets">3 × 12–15 reps · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">📐</div>
+        <div class="cue-text"><strong>Start:</strong> High plank, hands shoulder-width, wrists under shoulders<br><strong>Move:</strong> Lower chest to ~2cm from floor, elbows at 45°, push back up<br><strong>Target:</strong> 12–15 clean reps before progressing</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Lock core + glutes — no sagging hips</div>
+        <div class="cue-item">Elbows 45° from body, not flared 90°</div>
+        <div class="cue-item">Full range: chest near floor, arms fully extended up</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Chest</span>
+        <span class="muscle-chip primary">Triceps</span>
+        <span class="muscle-chip">Shoulders</span>
+        <span class="muscle-chip">Core</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">🎥 <a href="https://youtu.be/IODxDxX7oi4?t=30" target="_blank" style="color:var(--accent2);">Video: Perfect Push-Up (Jeff Nippard, 0:30)</a></div>
+    </div>
+  </div>
+
+  <!-- 2. Push-up to Shoulder Tap -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">Push-Up → Shoulder Tap</div>
+        <div class="ex-sets">3 × 8–10 reps · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🤜</div>
+        <div class="cue-text"><strong>Start:</strong> High plank position<br><strong>Move:</strong> Do 1 push-up → at top, tap right hand to left shoulder → tap left hand to right shoulder → repeat<br><strong>Count:</strong> 1 rep = push-up + both shoulder taps</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Widen feet slightly for stability during taps</div>
+        <div class="cue-item">Resist rotating hips when tapping — stay square</div>
+        <div class="cue-item">Slow down the tap, don't rush it</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Chest</span>
+        <span class="muscle-chip primary">Core stability</span>
+        <span class="muscle-chip">Shoulders</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">🎥 <a href="https://youtu.be/wqnLAZM1zKM?t=0" target="_blank" style="color:var(--accent2);">Video: Push-Up to Shoulder Tap demo</a></div>
+    </div>
+  </div>
+
+  <!-- 3. Floor Dip -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">Floor Dip (Tricep)</div>
+        <div class="ex-sets">3 × 12 reps · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🪑</div>
+        <div class="cue-text"><strong>Start:</strong> Seated, hands behind hips on floor, fingers forward, knees bent<br><strong>Move:</strong> Lift hips, bend elbows to lower toward floor, push back up<br><strong>Upgrade:</strong> Extend legs straighter for more load</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Elbows track straight back, not flared out</div>
+        <div class="cue-item">Keep hips off floor throughout</div>
+        <div class="cue-item">Squeeze triceps at full extension</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Triceps</span>
+        <span class="muscle-chip">Shoulders (rear)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Plank Pike Push-Up -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">Plank Pike Push-Up</div>
+        <div class="ex-sets">3 × 8 reps · 90s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">⛰️</div>
+        <div class="cue-text"><strong>Start:</strong> High plank<br><strong>Move:</strong> Pike hips up into inverted-V (like downward dog) → bend elbows to lower head toward floor → push back up → return to plank<br><strong>Targets:</strong> Shoulders heavily — think overhead press done from floor</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Get hips HIGH before bending elbows</div>
+        <div class="cue-item">Head drops between hands, not forward</div>
+        <div class="cue-item">8 reps is enough — this is hard</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Shoulders</span>
+        <span class="muscle-chip primary">Triceps</span>
+        <span class="muscle-chip">Upper back</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">🎥 <a href="https://youtu.be/sposDXKGD40?t=0" target="_blank" style="color:var(--accent2);">Video: Pike Push-Up tutorial</a></div>
+    </div>
+  </div>
+
+  <!-- 5. Plank Knee Tap -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">Plank Knee Tap</div>
+        <div class="ex-sets">3 × 10 each side · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🦵</div>
+        <div class="cue-text"><strong>Start:</strong> High plank<br><strong>Move:</strong> Lightly tap one knee to floor → return to plank → other side<br><strong>This replaces:</strong> Mountain Climber (too fast/intense for now). Same muscles, more controlled.</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Touch is gentle — weight stays in arms</div>
+        <div class="cue-item">Keep hips level, no rocking side to side</div>
+        <div class="cue-item">Breathe — exhale as knee comes forward</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Core</span>
+        <span class="muscle-chip primary">Hip flexors</span>
+        <span class="muscle-chip">Shoulders</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Dead Bug -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">06</div>
+      <div class="ex-info">
+        <div class="ex-name">Dead Bug</div>
+        <div class="ex-sets">3 × 8 each side · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🐛</div>
+        <div class="cue-text"><strong>Start:</strong> Lie on back, arms up toward ceiling, knees bent 90° in air (tabletop)<br><strong>Move:</strong> Extend right arm back + left leg forward simultaneously → return → switch sides<br><strong>Think:</strong> Keep low back glued to floor the ENTIRE time — this is the exercise</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Lower back stays flat on floor — zero gap</div>
+        <div class="cue-item">Breathe OUT as you extend the limbs</div>
+        <div class="cue-item">Move slow — 3 sec out, 2 sec back</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Deep core</span>
+        <span class="muscle-chip primary">Lumbar stability</span>
+        <span class="muscle-chip">Hip flexors</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">🎥 <a href="https://youtu.be/rSBIlRgFfMA?t=0" target="_blank" style="color:var(--accent2);">Video: Dead Bug — Athlean-X</a></div>
+    </div>
+  </div>
+
+  <!-- 7. Side Plank -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">07</div>
+      <div class="ex-info">
+        <div class="ex-name">Side Plank (Elbow)</div>
+        <div class="ex-sets">3 × 30s each side · 45s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">📏</div>
+        <div class="cue-text"><strong>Start:</strong> Elbow under shoulder, feet stacked, body forms straight diagonal line<br><strong>Hold:</strong> Fight to keep hips lifted — they'll want to drop<br><strong>Upgrade:</strong> Add hip dips (lower + raise) for extra work</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Stack feet or stagger for easier balance</div>
+        <div class="cue-item">Push floor away with elbow — don't collapse</div>
+        <div class="cue-item">Top hand on hip or reach to ceiling</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Obliques</span>
+        <span class="muscle-chip">Hip abductors</span>
+        <span class="muscle-chip">Core</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOLDOWN MONDAY -->
+  <div class="section-header" style="margin-top:20px;">
+    <div class="section-dot dot-purple"></div>
+    <div class="section-label">Cool-Down</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="cooldown-section">
+    <div class="simple-card"><div class="simple-icon">👶</div><div class="simple-name">Child's Pose</div><div class="simple-dur">60s</div></div>
+    <div class="simple-card"><div class="simple-icon">🐍</div><div class="simple-name">Cobra Stretch</div><div class="simple-dur">45s</div></div>
+    <div class="simple-card"><div class="simple-icon">🦅</div><div class="simple-name">Cross-Body Shoulder Stretch</div><div class="simple-dur">30s each</div></div>
+    <div class="simple-card"><div class="simple-icon">💆</div><div class="simple-name">Neck Rolls (slow)</div><div class="simple-dur">30s</div></div>
+  </div>
+</div>
+
+
+<!-- ===================== WEDNESDAY ===================== -->
+<div class="day-panel" id="panel-wed">
+  <div class="day-hero">
+    <div class="day-icon">🔙</div>
+    <div>
+      <div class="day-title">BACK & CORE</div>
+      <div class="day-sub">Wednesday · Pull Day</div>
+    </div>
+    <div class="day-meta">
+      <div class="day-duration">50'</div>
+      <div class="day-duration-label">total</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-dot dot-green"></div>
+    <div class="section-label">Warm-Up</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="warmup-section">
+    <div class="simple-card"><div class="simple-icon">🐱</div><div class="simple-name">Cat-Cow</div><div class="simple-dur">10 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">🔄</div><div class="simple-name">Thoracic Rotation (kneeling)</div><div class="simple-dur">8 each</div></div>
+    <div class="simple-card"><div class="simple-icon">🦾</div><div class="simple-name">Band Pull-Apart (or towel)</div><div class="simple-dur">12 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">🐢</div><div class="simple-name">Hip Circles (slow)</div><div class="simple-dur">8 each</div></div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-dot dot-blue"></div>
+    <div class="section-label">Main Workout</div>
+    <div class="section-timing">40 min · 3 rounds</div>
+  </div>
+
+  <!-- 1. Superman -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">Superman Hold</div>
+        <div class="ex-sets">3 × 10 reps (3s hold each)</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🦸</div>
+        <div class="cue-text"><strong>Start:</strong> Face down (prone) on floor, arms extended overhead<br><strong>Move:</strong> Simultaneously lift arms, chest and legs off floor — hold 3 seconds — lower<br><strong>This is the back exercise Phase 1 was missing</strong></div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Squeeze glutes and back at the top — that's where you feel it</div>
+        <div class="cue-item">Look down, not up — neutral neck</div>
+        <div class="cue-item">Arms come up like you're flying, not shrugging</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Lower back (erectors)</span>
+        <span class="muscle-chip primary">Glutes</span>
+        <span class="muscle-chip">Upper back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Kneeling Y-T-W -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">Kneeling Y-T-W Raise</div>
+        <div class="ex-sets">3 × 8 reps each letter</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">✈️</div>
+        <div class="cue-text"><strong>Start:</strong> Kneeling, torso hinged ~45° forward (from your inspiration video — recompositionbysoar)<br><strong>Y:</strong> Arms up and out like a Y — thumbs pointing up<br><strong>T:</strong> Arms straight out to sides — like a T<br><strong>W:</strong> Elbows bent 90°, pull back squeezing shoulder blades</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Pinch shoulder blades together — that's the point</div>
+        <div class="cue-item">These are small muscles — no weights needed, bodyweight is enough</div>
+        <div class="cue-item">Slow and controlled, 2s up, 2s down</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Rhomboids</span>
+        <span class="muscle-chip primary">Mid traps</span>
+        <span class="muscle-chip">Rear delts</span>
+        <span class="muscle-chip">Rotator cuff</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Bird Dog -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">Bird Dog</div>
+        <div class="ex-sets">3 × 12 each side · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🐦</div>
+        <div class="cue-text"><strong>Start:</strong> All-fours — wrists under shoulders, knees under hips<br><strong>Move:</strong> Extend opposite arm + leg simultaneously — hold 2s at full extension — return<br><strong>Phase 2 upgrade:</strong> Add elbow-to-knee crunch at the bottom for extra core engagement</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Imagine a cup of water on your low back — don't spill it</div>
+        <div class="cue-item">Extend fully — reach long in both directions</div>
+        <div class="cue-item">Don't rush: quality over speed</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Core (anti-rotation)</span>
+        <span class="muscle-chip primary">Glutes</span>
+        <span class="muscle-chip">Lower back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Reverse Snow Angel -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">Reverse Snow Angel</div>
+        <div class="ex-sets">3 × 12 reps · 60s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">❄️</div>
+        <div class="cue-text"><strong>Start:</strong> Face down (prone), arms at sides, thumbs up<br><strong>Move:</strong> Keep arms straight + lift them off floor, then sweep overhead like a snow angel → back to sides<br><strong>Keep chest slightly lifted</strong> throughout the movement</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Arms stay off the floor the whole arc</div>
+        <div class="cue-item">This burns more than it looks — that's normal</div>
+        <div class="cue-item">Thumbs up = better shoulder position</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Mid/lower traps</span>
+        <span class="muscle-chip primary">Rear delts</span>
+        <span class="muscle-chip">Lower back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Glute Bridge — FIXED CUES -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">Glute Bridge (Upgraded)</div>
+        <div class="ex-sets">3 × 15 reps, 2s hold at top</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep ↑</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🌉</div>
+        <div class="cue-text"><strong>Why you didn't feel it:</strong> Most people just push with their quads/hamstrings. The fix: actively SQUEEZE your glutes BEFORE you push up — then drive.<br><strong>Start:</strong> On back, feet flat, knees bent ~90°, feet hip-width<br><strong>Move:</strong> Squeeze glutes first → drive hips up → hold 2s — you should feel the burn now</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues — This Fixes the "No Effect" Problem</div>
+        <div class="cue-item">Squeeze glutes BEFORE you move — activate first</div>
+        <div class="cue-item">Drive through heels, not toes</div>
+        <div class="cue-item">At top: body forms straight line knee→hip→shoulder</div>
+        <div class="cue-item">2-second hold at top — no bouncing</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Glutes (max)</span>
+        <span class="muscle-chip">Hamstrings</span>
+        <span class="muscle-chip">Core</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Bicycle Crunch -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">06</div>
+      <div class="ex-info">
+        <div class="ex-name">Bicycle Crunch</div>
+        <div class="ex-sets">3 × 12 each side (slow)</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🚲</div>
+        <div class="cue-text"><strong>Start:</strong> On back, hands behind head (don't pull neck), feet off floor, knees bent<br><strong>Move:</strong> Twist elbow toward opposite knee while extending the other leg — slow, controlled<br><strong>This is NOT a speed exercise.</strong> Slow = more abs, less neck strain</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Elbow goes toward knee — not head forward</div>
+        <div class="cue-item">Extend the opposite leg fully, keep it low (harder)</div>
+        <div class="cue-item">2 seconds each side — feel the rotation</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Obliques</span>
+        <span class="muscle-chip primary">Rectus abdominis</span>
+        <span class="muscle-chip">Hip flexors</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Donkey Kick — FIXED CUES -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">07</div>
+      <div class="ex-info">
+        <div class="ex-name">Donkey Kick (Upgraded)</div>
+        <div class="ex-sets">3 × 15 each side</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep ↑</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🫏</div>
+        <div class="cue-text"><strong>Why you didn't feel it:</strong> The glute only activates if your knee stays at 90° AND you squeeze hard at the top.<br><strong>Start:</strong> All-fours — neutral spine<br><strong>Move:</strong> Keep knee bent 90° → kick foot toward ceiling → SQUEEZE hard at top for 1s → lower<br><strong>Key:</strong> Foot flexed, heel driving up — like pushing a foot into the ceiling</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues — This Fixes the "No Effect" Problem</div>
+        <div class="cue-item">Knee stays bent 90° — don't extend it</div>
+        <div class="cue-item">Squeeze glute hard at the top — 1-second pause</div>
+        <div class="cue-item">Don't rotate hips — stay square to floor</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Glutes (max)</span>
+        <span class="muscle-chip">Lower back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOLDOWN WED -->
+  <div class="section-header" style="margin-top:20px;">
+    <div class="section-dot dot-purple"></div>
+    <div class="section-label">Cool-Down</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="cooldown-section">
+    <div class="simple-card"><div class="simple-icon">👶</div><div class="simple-name">Child's Pose</div><div class="simple-dur">60s</div></div>
+    <div class="simple-card"><div class="simple-icon">🐟</div><div class="simple-name">Lying Spinal Twist</div><div class="simple-dur">30s each</div></div>
+    <div class="simple-card"><div class="simple-icon">🏛️</div><div class="simple-name">Seated Forward Fold</div><div class="simple-dur">60s</div></div>
+    <div class="simple-card"><div class="simple-icon">🦋</div><div class="simple-name">Butterfly Stretch</div><div class="simple-dur">45s</div></div>
+  </div>
+</div>
+
+
+<!-- ===================== FRIDAY ===================== -->
+<div class="day-panel" id="panel-fri">
+  <div class="day-hero">
+    <div class="day-icon">⚡</div>
+    <div>
+      <div class="day-title">FULL BODY + MOBILITY</div>
+      <div class="day-sub">Friday · Circuit + Stretch</div>
+    </div>
+    <div class="day-meta">
+      <div class="day-duration">55'</div>
+      <div class="day-duration-label">total</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-dot dot-green"></div>
+    <div class="section-label">Warm-Up</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="warmup-section">
+    <div class="simple-card"><div class="simple-icon">🪱</div><div class="simple-name">Inchworm</div><div class="simple-dur">5 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">🤸</div><div class="simple-name">Jumping Jack</div><div class="simple-dur">20 reps</div></div>
+    <div class="simple-card"><div class="simple-icon">🦵</div><div class="simple-name">High Knees (easy pace)</div><div class="simple-dur">20s</div></div>
+    <div class="simple-card"><div class="simple-icon">🐱</div><div class="simple-name">Cat-Cow</div><div class="simple-dur">8 reps</div></div>
+  </div>
+
+  <!-- CIRCUIT -->
+  <div class="section-header">
+    <div class="section-dot dot-orange"></div>
+    <div class="section-label">Full Body Circuit</div>
+    <div class="section-timing">30 min · 3 rounds · 40/20</div>
+  </div>
+  <div class="notes-card" style="margin-bottom:12px;">
+    <div class="notes-label">Format</div>
+    <div class="notes-text">40s work / 20s rest. Complete all exercises, rest 2 min between rounds. This is the intensity day — push within your limits.</div>
+  </div>
+
+  <!-- 1. Box Squat -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">Box Squat</div>
+        <div class="ex-sets">40s work / 20s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">📦</div>
+        <div class="cue-text"><strong>Start:</strong> Stand in front of chair/couch, feet shoulder-width<br><strong>Move:</strong> Sit back and down onto surface → barely touch → stand<br><strong>Knee note:</strong> Shins stay vertical — weight in heels, not toes</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Sit back, not down — push hips backward</div>
+        <div class="cue-item">Touch don't collapse — stay tense throughout</div>
+        <div class="cue-item">Drive through heels to stand</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Quads</span>
+        <span class="muscle-chip primary">Glutes</span>
+        <span class="muscle-chip">Hamstrings</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Push-Up Variation -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">Push-Up (choose variation)</div>
+        <div class="ex-sets">40s work / 20s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🆙</div>
+        <div class="cue-text"><strong>Choose based on energy level:</strong><br>💪 Fresh → Push-Up to Shoulder Tap<br>😤 Tired → Standard Push-Up<br>🥵 Gassed → Knee Push-Up<br><strong>Quality over quantity</strong> — pick the version where you can maintain form</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Self-regulate: drop to easier version mid-set if needed</div>
+        <div class="cue-item">Never sacrifice form for reps — this is a HIIT set</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Chest</span><span class="muscle-chip primary">Triceps</span><span class="muscle-chip">Core</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Jumping Squat -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">Jumping Squat</div>
+        <div class="ex-sets">40s work / 20s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span><span class="tag tag-hiit">HIIT</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🚀</div>
+        <div class="cue-text"><strong>Start:</strong> Feet shoulder-width<br><strong>Move:</strong> Squat down to ~parallel → explode up, jump off floor → land soft with bent knees → immediately into next rep<br><strong>Knee note:</strong> Land SOFT — bent knees absorb impact. If any knee pain → replace with fast box squats</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Land soft and quiet — noisy landing = too much impact</div>
+        <div class="cue-item">Arms help the jump — swing them up as you explode</div>
+        <div class="cue-item">If knees hurt → switch to fast Box Squats immediately</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Full legs</span><span class="muscle-chip primary">Glutes</span><span class="muscle-chip">Cardio</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Inchworm -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">Inchworm</div>
+        <div class="ex-sets">40s work / 20s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-new">New</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🪱</div>
+        <div class="cue-text"><strong>Start:</strong> Stand tall<br><strong>Move:</strong> Hinge at hips, walk hands out to high plank → hold 1s → walk hands back toward feet → stand → repeat<br><strong>This is a full-body move:</strong> hamstrings, core, shoulders all in one</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Keep knees as straight as possible walking out</div>
+        <div class="cue-item">Pause in plank — don't rush</div>
+        <div class="cue-item">Walk hands close to feet when standing up</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Hamstrings</span><span class="muscle-chip primary">Core</span><span class="muscle-chip">Shoulders</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. High Plank Hold -->
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">High Plank Hold</div>
+        <div class="ex-sets">40s hold / 20s rest</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-keep">Keep</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🧱</div>
+        <div class="cue-text"><strong>Start:</strong> Arms fully extended, wrists under shoulders, body straight<br><strong>This is your finisher each round</strong> — the last 40s burn<br><strong>Phase 2 challenge:</strong> If 40s feels too easy, add alternating leg raises</div>
+      </div>
+      <div class="ex-cues">
+        <div class="cues-label">Key Cues</div>
+        <div class="cue-item">Squeeze everything — abs, glutes, quads</div>
+        <div class="cue-item">Push floor away — don't just hang in your joints</div>
+        <div class="cue-item">Breathe steady — don't hold your breath</div>
+      </div>
+      <div class="ex-muscles">
+        <span class="muscle-chip primary">Core</span><span class="muscle-chip">Shoulders</span><span class="muscle-chip">Full body tension</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILITY BLOCK -->
+  <div class="section-header" style="margin-top:20px;">
+    <div class="section-dot dot-purple"></div>
+    <div class="section-label">Mobility Block</div>
+    <div class="section-timing">15 min</div>
+  </div>
+  <div class="notes-card" style="margin-bottom:12px;">
+    <div class="notes-label">Friday Special</div>
+    <div class="notes-text">This is your weekly deep-stretch. Take it slow, breathe into each position, hold longer than feels comfortable. No timer pressure — listen to your body.</div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">🧘</div>
+      <div class="ex-info">
+        <div class="ex-name">90/90 Hip Stretch</div>
+        <div class="ex-sets">90s each side</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-mob">Mobility</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🦴</div>
+        <div class="cue-text"><strong>Start:</strong> Sit on floor, both knees bent at 90° — front leg: knee forward, shin perpendicular; back leg: knee behind, shin parallel to body<br><strong>Lean forward</strong> over front shin → feel hip flexor + glute stretch<br><strong>Switch sides after 90s</strong></div>
+      </div>
+      <div class="ex-muscles"><span class="muscle-chip primary">Hip flexors</span><span class="muscle-chip primary">Glutes</span><span class="muscle-chip">IT band</span></div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">🧘</div>
+      <div class="ex-info">
+        <div class="ex-name">World's Greatest Stretch</div>
+        <div class="ex-sets">5 reps each side (slow)</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-mob">Mobility</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🌍</div>
+        <div class="cue-text"><strong>Move:</strong> From lunge position → place same-side hand inside foot → rotate torso, reach arm to ceiling → hold → reverse<br><strong>This hits:</strong> hip flexors, thoracic spine, hamstrings, shoulders — all in one sequence<br><strong>Slow it down</strong> — 5s on each position</div>
+      </div>
+      <div class="ex-muscles"><span class="muscle-chip primary">Hip flexors</span><span class="muscle-chip primary">Thoracic spine</span><span class="muscle-chip">Hamstrings</span></div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">🧘</div>
+      <div class="ex-info">
+        <div class="ex-name">Thread the Needle</div>
+        <div class="ex-sets">8 reps each side</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-mob">Mobility</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🧵</div>
+        <div class="cue-text"><strong>Start:</strong> All-fours<br><strong>Move:</strong> Thread one arm under your body along floor → feel upper-back and thoracic stretch → return → switch sides<br><strong>Targets:</strong> The thoracic rotation missing in Phase 1</div>
+      </div>
+      <div class="ex-muscles"><span class="muscle-chip primary">Thoracic spine</span><span class="muscle-chip">Rhomboids</span><span class="muscle-chip">Shoulders</span></div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleEx(this)">
+    <div class="ex-header">
+      <div class="ex-num">🧘</div>
+      <div class="ex-info">
+        <div class="ex-name">Pigeon Pose</div>
+        <div class="ex-sets">2 min each side</div>
+      </div>
+      <div class="ex-tags"><span class="tag tag-mob">Mobility</span></div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-visual-cue">
+        <div class="cue-icon">🕊️</div>
+        <div class="cue-text"><strong>Start:</strong> From all-fours, bring one knee forward and angle it out — like a figure-4 on floor<br><strong>Sink hips down</strong> → use a folded towel under hip if too intense<br><strong>2 full minutes:</strong> Breathe, relax, don't fight the stretch</div>
+      </div>
+      <div class="ex-muscles"><span class="muscle-chip primary">Hip external rotators</span><span class="muscle-chip primary">Glutes (deep)</span><span class="muscle-chip">IT band</span></div>
+    </div>
+  </div>
+
+  <!-- COOLDOWN FRI -->
+  <div class="section-header" style="margin-top:20px;">
+    <div class="section-dot dot-purple"></div>
+    <div class="section-label">Cool-Down</div>
+    <div class="section-timing">5 min</div>
+  </div>
+  <div class="cooldown-section">
+    <div class="simple-card"><div class="simple-icon">👶</div><div class="simple-name">Child's Pose (wide)</div><div class="simple-dur">90s</div></div>
+    <div class="simple-card"><div class="simple-icon">🐍</div><div class="simple-name">Cobra</div><div class="simple-dur">45s</div></div>
+    <div class="simple-card"><div class="simple-icon">🦋</div><div class="simple-name">Supine Figure-4 Stretch</div><div class="simple-dur">45s each</div></div>
+    <div class="simple-card"><div class="simple-icon">☁️</div><div class="simple-name">Savasana (full rest)</div><div class="simple-dur">60s</div></div>
+  </div>
+</div>
+
+
+<button class="feedback-btn" onclick="alert('Feedback: share your session experience in the app 🚀')">
+  ✓ Done
+</button>
+
+<script>
+function switchDay(day) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + day).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toggleEx(card) {
+  card.classList.toggle('open');
+}
+
+function setWeek(n, btn) {
+  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const pct = ((n - 1) / 4) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  const weekNum = n + 4;
+  document.getElementById('progressLabel').textContent = 'Week ' + weekNum + ' of 8';
+}
+
+// Set initial progress
+setTimeout(() => {
+  document.getElementById('progressFill').style.width = '0%';
+}, 100);
+</script>
+</body>
+</html>
