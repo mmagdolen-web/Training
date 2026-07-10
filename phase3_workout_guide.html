@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Phase 3 — Ultimate Workout</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --card2:#1c2333; --border:#2d333b;
+    --text:#e6edf3; --muted:#8b949e; --accent:#f97316; --accent2:#fb923c;
+    --green:#3fb950; --blue:#58a6ff; --purple:#bc8cff; --pink:#f778ba;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:80px}
+  .container{max-width:640px;margin:0 auto;padding:0 14px}
+
+  header{padding:22px 0 10px;text-align:center}
+  .brand{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:600}
+  h1{font-size:26px;margin-top:4px;background:linear-gradient(90deg,var(--accent),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+
+  .progress-wrap{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.95);backdrop-filter:blur(8px);padding:10px 14px;border-bottom:1px solid var(--border)}
+  .progress-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .progress-bar{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--pink));border-radius:4px;transition:width .3s}
+  .progress-text{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .reset-btn{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer}
+
+  .section{margin-top:22px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+  .section-title{font-size:17px;font-weight:700}
+  .section-title .emoji{margin-right:6px}
+  .section-meta{font-size:12px;color:var(--muted)}
+  .section-note{font-size:12px;color:var(--muted);margin:-4px 0 10px;line-height:1.5}
+
+  .simple-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+  .simple-row.done{opacity:.45}
+  .simple-row .icon{font-size:18px;width:26px;text-align:center}
+  .simple-row .name{flex:1;font-size:14px;font-weight:500}
+  .simple-row .vol{font-size:12px;color:var(--accent2);font-weight:600;white-space:nowrap}
+  .simple-row .check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;flex-shrink:0}
+  .simple-row.done .check{background:var(--green);border-color:var(--green);color:#fff}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  .card.done{opacity:.45}
+  .card-head{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer}
+  .num{font-size:11px;font-weight:700;color:var(--accent);background:rgba(249,115,22,.12);border-radius:6px;padding:3px 6px;min-width:26px;text-align:center}
+  .card-title-wrap{flex:1;min-width:0}
+  .card-title{font-size:15px;font-weight:600;line-height:1.3}
+  .card-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .card-sub .rest{color:var(--blue)}
+  .chev{color:var(--muted);font-size:12px;transition:transform .2s}
+  .card.open .chev{transform:rotate(180deg)}
+  .check-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;cursor:pointer;flex-shrink:0}
+  .card.done .check-btn{background:var(--green);border-color:var(--green);color:#fff}
+
+  .card-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+  .card.open .card-body{display:block}
+  .howto{font-size:13px;line-height:1.6;color:var(--text);margin-top:10px}
+  .howto b{color:var(--accent2)}
+  .cues{margin-top:10px}
+  .cues-title{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .cue{display:flex;gap:8px;font-size:13px;line-height:1.5;margin-bottom:5px;color:var(--text)}
+  .cue::before{content:"→";color:var(--accent);flex-shrink:0}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;background:var(--card2);color:var(--blue);border:1px solid var(--border)}
+  .vid{display:inline-block;margin-top:10px;font-size:12px;color:var(--blue);text-decoration:none}
+  .knee-note{margin-top:10px;font-size:12px;line-height:1.5;background:rgba(247,120,186,.08);border:1px solid rgba(247,120,186,.3);border-radius:8px;padding:8px 10px;color:var(--pink)}
+
+  .timer-btn{margin-top:10px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+  .timer-btn.running{background:rgba(88,166,255,.15);border-color:var(--blue)}
+  .timer-btn.done-timer{background:rgba(63,185,80,.15);border-color:var(--green);color:var(--green)}
+
+  .banner{background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(247,120,186,.12));border:1px solid rgba(249,115,22,.35);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-top:14px}
+  .banner b{color:var(--accent2)}
+
+  .finish{margin-top:26px;text-align:center;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+  .finish h2{font-size:18px}
+  .finish p{font-size:13px;color:var(--muted);margin-top:6px}
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-text" id="ptext">0 / 35</div>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+  </div>
+</div>
+
+<div class="container">
+<header>
+  <div class="brand">MIŠO · TRAINING</div>
+  <h1>Phase 3 — Ultimate Workout</h1>
+  <div class="subtitle">Full body · Core · Mobility &nbsp;·&nbsp; 1 round &nbsp;·&nbsp; ~55–60 min &nbsp;·&nbsp; any day, any time 🚀</div>
+</header>
+
+<div class="banner">
+  <b>How it works:</b> One single round, no repeats. Body parts rotate — legs → push → core → back — so nothing burns out early. Rest times are listed per exercise; feeling strong? Cut rests to 20–30s and finish in ~45 min.
+</div>
+
+<!-- ═══════════ WARM-UP ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="emoji">🔥</span>Warm-Up</div>
+    <div class="section-meta">~6 min · flow, no rest</div>
+  </div>
+  <div class="simple-row" data-id="w1" onclick="toggleDone(this)"><span class="icon">🐱</span><span class="name">Cat-Cow</span><span class="vol">8 reps</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="w2" onclick="toggleDone(this)"><span class="icon">💫</span><span class="name">Arm Circles</span><span class="vol">10 each dir</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="w3" onclick="toggleDone(this)"><span class="icon">🔄</span><span class="name">Hip Circles</span><span class="vol">10 each</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="w4" onclick="toggleDone(this)"><span class="icon">🪱</span><span class="name">Inchworm</span><span class="vol">4 reps</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="w5" onclick="toggleDone(this)"><span class="icon">🌍</span><span class="name">World's Greatest Stretch (slow)</span><span class="vol">3 / side</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="w6" onclick="toggleDone(this)"><span class="icon">🚶</span><span class="name">Step Back March</span><span class="vol">20 total</span><span class="check">✓</span></div>
+</div>
+
+<!-- ═══════════ MAIN ROUND ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="emoji">💪</span>Main Round</div>
+    <div class="section-meta">~38 min · 1 round</div>
+  </div>
+  <div class="section-note">Tap a card for form cues. Tap ✓ when done. Use the rest timer between exercises.</div>
+  <div id="main-cards"></div>
+</div>
+
+<!-- ═══════════ COOLDOWN ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="emoji">🧘</span>Cooldown &amp; Mobility</div>
+    <div class="section-meta">~12 min · no timer pressure</div>
+  </div>
+  <div class="section-note">Breathe into each position. Hold longer than feels comfortable — this is the weekly deep-stretch built into every session now.</div>
+  <div class="simple-row" data-id="c1" onclick="toggleDone(this)"><span class="icon">🧘</span><span class="name">90/90 Hip Stretch</span><span class="vol">60s / side</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c2" onclick="toggleDone(this)"><span class="icon">🕊️</span><span class="name">Pigeon Pose</span><span class="vol">60s / side</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c3" onclick="toggleDone(this)"><span class="icon">🧵</span><span class="name">Thread the Needle</span><span class="vol">6 / side</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c4" onclick="toggleDone(this)"><span class="icon">🏛️</span><span class="name">Seated Forward Fold</span><span class="vol">60s</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c5" onclick="toggleDone(this)"><span class="icon">🐟</span><span class="name">Lying Spinal Twist</span><span class="vol">30s / side</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c6" onclick="toggleDone(this)"><span class="icon">👶</span><span class="name">Child's Pose</span><span class="vol">60s</span><span class="check">✓</span></div>
+  <div class="simple-row" data-id="c7" onclick="toggleDone(this)"><span class="icon">🐍</span><span class="name">Cobra</span><span class="vol">45s</span><span class="check">✓</span></div>
+</div>
+
+<div class="finish" id="finish" style="display:none">
+  <h2>🎉 Workout complete!</h2>
+  <p>Log it in Garmin Connect. Consistency beats intensity — see you next session.</p>
+</div>
+
+<footer>PHASE 3 · WEEKS 9–12 · BUILT WITH CLAUDE</footer>
+</div>
+
+<script>
+const EXERCISES = [
+  {id:"m1", icon:"🌀", name:"Squat to Cross-Body Crunch", vol:"20 reps (alternate sides)", rest:45,
+   howto:"<b>Start:</b> Feet shoulder-width. <b>Move:</b> Deep squat — hips below parallel, heels down → stand up → drive one knee UP and touch it with the opposite elbow → next rep, other side.",
+   cues:["Drive the knee UP to the elbow — don't bend down to it","Spine tall during the crunch — obliques do the work","Heels stay down in the squat, knees track over toes"],
+   tags:["Quads","Glutes","Obliques"]},
+  {id:"m2", icon:"🆙", name:"Push-Up", vol:"12–15 reps", rest:45,
+   howto:"<b>Start:</b> High plank, hands shoulder-width, wrists under shoulders. <b>Move:</b> Lower chest to ~2cm from floor, elbows at 45°, push back up.",
+   cues:["Lock core + glutes — no sagging hips","Elbows 45° from body, not flared 90°","Full range: chest near floor, arms fully extended up"],
+   tags:["Chest","Triceps","Shoulders","Core"],
+   vid:{label:"🎥 Perfect Push-Up (Jeff Nippard, 0:30)", url:"https://youtu.be/IODxDxX7oi4?t=30"}},
+  {id:"m3", icon:"🐛", name:"Dead Bug", vol:"10 / side", rest:30,
+   howto:"<b>Start:</b> On back, arms toward ceiling, knees bent 90° in air. <b>Move:</b> Extend opposite arm + leg simultaneously → return → switch.",
+   cues:["Lower back glued to floor — zero gap, that IS the exercise","Breathe OUT as you extend","Slow: 3s out, 2s back"],
+   tags:["Deep core","Lumbar stability","Hip flexors"],
+   vid:{label:"🎥 Dead Bug — Athlean-X", url:"https://youtu.be/rSBIlRgFfMA"}},
+  {id:"m4", icon:"🦵", name:"Reverse Lunge", vol:"10 / side", rest:45,
+   howto:"<b>Start:</b> Standing tall. <b>Move:</b> Step one foot back → lower back knee toward floor → push through FRONT heel to stand. Alternate or do all reps one side.",
+   cues:["Front shin stays vertical — knee doesn't drift past toes","Torso upright, core braced","Light touch of back knee — don't slam it"],
+   tags:["Quads","Glutes","Balance"],
+   knee:"🛡️ Knee-friendlier than forward lunges — the front knee stays stable. Any pain → shorten the step or switch to Box Squats."},
+  {id:"m5", icon:"🦸", name:"Superman Hold", vol:"10 reps × 3s hold", rest:30,
+   howto:"<b>Start:</b> Face down, arms extended overhead. <b>Move:</b> Lift arms, chest and legs off floor simultaneously — hold 3s — lower.",
+   cues:["Squeeze glutes and back at the top — that's where you feel it","Look down, not up — neutral neck","Arms fly, don't shrug"],
+   tags:["Lower back","Glutes","Upper back"]},
+  {id:"m6", icon:"🦿", name:"Leg Raises", vol:"20 reps", rest:30,
+   howto:"<b>Start:</b> On back, legs straight, hands at sides (or under hips). <b>Move:</b> Raise legs to vertical → lower slowly to just above floor → repeat without touching down.",
+   cues:["Lower back pressed into floor — if it arches, bend knees slightly","Lower SLOW — 3s down is where the abs work","Don't swing or use momentum"],
+   tags:["Lower abs","Hip flexors"]},
+  {id:"m7", icon:"🤜", name:"Shoulder Taps", vol:"20 total", rest:45,
+   howto:"<b>Start:</b> High plank, feet slightly wide. <b>Move:</b> Tap right hand to left shoulder → back down → left hand to right shoulder → repeat.",
+   cues:["Hips stay square — resist the rotation, that's the point","Slow the tap down, don't rush","Widen feet for more stability"],
+   tags:["Core stability","Shoulders","Chest"],
+   vid:{label:"🎥 Shoulder Tap demo", url:"https://youtu.be/wqnLAZM1zKM"}},
+  {id:"m8", icon:"🌉", name:"Glute Bridge", vol:"15 reps, 2s hold at top", rest:30,
+   howto:"<b>Start:</b> On back, feet flat, knees ~90°, hip-width. <b>Move:</b> SQUEEZE glutes first → drive hips up through heels → hold 2s at top → lower.",
+   cues:["Activate glutes BEFORE you move — squeeze first, then drive","Drive through heels, not toes","Top: straight line knee → hip → shoulder, no bouncing"],
+   tags:["Glutes","Hamstrings","Core"]},
+  {id:"m9", icon:"🚲", name:"Bicycle Crunch", vol:"12 / side, slow", rest:30,
+   howto:"<b>Start:</b> On back, hands behind head, feet off floor. <b>Move:</b> Twist elbow toward opposite knee while extending the other leg. Slow and controlled.",
+   cues:["Elbow toward knee — don't pull the neck forward","Extend the free leg fully and keep it LOW (harder)","2 seconds per side — feel the rotation"],
+   tags:["Obliques","Abs","Hip flexors"]},
+  {id:"m10", icon:"🏃", name:"Forward Lunge", vol:"8 / side", rest:45,
+   howto:"<b>Start:</b> Standing tall. <b>Move:</b> Step forward → lower until both knees ~90° → push off front heel back to standing. Alternate sides.",
+   cues:["Front knee tracks over toes, never past them","Shorter step = less knee load","Push through the heel, not the toes"],
+   tags:["Quads","Glutes","Balance"],
+   knee:"🛡️ New for Phase 3 — previously excluded for knee loading. Any complaint from the knee → swap immediately for extra Reverse Lunges or Box Squats. No heroics."},
+  {id:"m11", icon:"🪑", name:"Tricep Floor Dip", vol:"12 reps", rest:30,
+   howto:"<b>Start:</b> Seated, hands behind hips, fingers forward, knees bent. <b>Move:</b> Lift hips → bend elbows to lower → push back up. Straighter legs = harder.",
+   cues:["Elbows track straight back, not flared","Hips stay off the floor throughout","Squeeze triceps at full extension"],
+   tags:["Triceps","Rear shoulders"]},
+  {id:"m12", icon:"🦶", name:"Flutter Kicks", vol:"12 / side", rest:30,
+   howto:"<b>Start:</b> On back, legs extended, lifted ~20cm off floor, hands under hips if needed. <b>Move:</b> Small, quick alternating up-down kicks. 1 kick per leg = 1/side.",
+   cues:["Lower back pressed down the whole time","Small kicks — quality over range","Head can rest down if neck tires"],
+   tags:["Lower abs","Hip flexors"]},
+  {id:"m13", icon:"🐕", name:"Fire Hydrant", vol:"12 / side", rest:20,
+   howto:"<b>Start:</b> All-fours, knees under hips. <b>Move:</b> Keeping knee bent 90°, lift one leg out to the side → squeeze at top → lower.",
+   cues:["Torso stays level — don't lean away from the lift","Squeeze the side glute at the top for 1s","Slow and controlled, no swinging"],
+   tags:["Glute medius","Hip stability"]},
+  {id:"m14", icon:"🌁", name:"Single-Leg Glute Bridge", vol:"10 / side", rest:30,
+   howto:"<b>Start:</b> Glute bridge position, one leg extended straight. <b>Move:</b> Drive hips up through the planted heel → squeeze → lower. All reps one side, then switch.",
+   cues:["Hips stay LEVEL — don't let the free-leg side drop","Squeeze the working glute hard at the top","Slow negatives — 2s down"],
+   tags:["Glutes","Hamstrings","Hip stability"]},
+  {id:"m15", icon:"🔃", name:"Reverse Crunch", vol:"12 reps", rest:30,
+   howto:"<b>Start:</b> On back, knees bent, feet off floor, hands at sides. <b>Move:</b> Curl hips off the floor, knees toward chest → lower slowly with control.",
+   cues:["Curl the hips UP, don't just swing the legs","Slow lower — resist gravity all the way","Exhale as knees come toward chest"],
+   tags:["Lower abs","Deep core"]},
+  {id:"m16", icon:"🐦", name:"Bird Dog", vol:"10 / side", rest:30,
+   howto:"<b>Start:</b> All-fours, wrists under shoulders, knees under hips. <b>Move:</b> Extend opposite arm + leg → hold 2s at full extension → return → switch.",
+   cues:["Imagine a cup of water on your low back — don't spill it","Reach LONG in both directions","Quality over speed"],
+   tags:["Core anti-rotation","Glutes","Lower back"]},
+  {id:"m17", icon:"✈️", name:"Arm-Leg Plank", vol:"8 / side", rest:30,
+   howto:"<b>Start:</b> High plank. <b>Move:</b> Extend opposite arm forward + leg back simultaneously → hold 2s → return → switch. Bird dog's harder cousin.",
+   cues:["Hips level and square — no tilting","Widen feet if too wobbly","Reach long, move slow"],
+   tags:["Full core","Shoulders","Balance"]},
+  {id:"m18", icon:"🔄", name:"Plank Rotations", vol:"8 / side", rest:30,
+   howto:"<b>Start:</b> High plank. <b>Move:</b> Rotate onto one hand, reach the other arm to the ceiling (side plank position) → return to plank → other side.",
+   cues:["Whole body rotates as one unit","Feet pivot naturally — let them","Control the return, don't drop into it"],
+   tags:["Obliques","Shoulders","Core"]},
+  {id:"m19", icon:"🧱", name:"Elbow Plank", vol:"30s hold", rest:30,
+   howto:"<b>Start:</b> Forearms on floor, elbows under shoulders, body in a straight line. <b>Hold.</b>",
+   cues:["Squeeze everything — abs, glutes, quads","Push the floor away with forearms","Breathe steady — don't hold your breath"],
+   tags:["Core","Full body tension"]},
+  {id:"m20", icon:"📏", name:"Side Plank Hold", vol:"30s / side", rest:30,
+   howto:"<b>Start:</b> Elbow under shoulder, feet stacked (or staggered), body forms a straight diagonal line. <b>Hold</b> — fight to keep hips lifted.",
+   cues:["Push the floor away with the elbow — don't collapse","Hips high — they'll want to drop","Top hand on hip or reach to ceiling"],
+   tags:["Obliques","Hip abductors"]},
+  {id:"m21", icon:"🛶", name:"Hollow Body Hold", vol:"20–30s", rest:45,
+   howto:"<b>Start:</b> On back. Press low back into floor → lift shoulders + legs off floor, arms extended overhead. <b>Hold</b> the banana shape.",
+   cues:["Low back PRESSED into the floor — non-negotiable","Too hard? Bend knees or bring arms to sides","You've leveled up since Phase 1 — own it 💪"],
+   tags:["Full core","Gymnastic base"]},
+  {id:"m22", icon:"🚀", name:"Finisher: Jumping Squat", vol:"40s max effort", rest:0,
+   howto:"<b>Move:</b> Squat to ~parallel → explode up and jump → land SOFT with bent knees → straight into the next rep. Empty the tank.",
+   cues:["Land soft and quiet — noisy landing = too much impact","Swing arms up for momentum","Last exercise — leave it all here 🎉"],
+   tags:["Full legs","Glutes","Cardio"],
+   knee:"🛡️ Any knee pain → switch to fast Box Squats immediately. Same burn, zero impact."}
+];
+
+const cards = document.getElementById('main-cards');
+EXERCISES.forEach((ex,i)=>{
+  const card = document.createElement('div');
+  card.className='card'; card.dataset.id=ex.id;
+  const restLabel = ex.rest ? `rest <span class="rest">${ex.rest}s</span> after` : `<span class="rest">done — cooldown next 🎉</span>`;
+  card.innerHTML = `
+    <div class="card-head" onclick="toggleOpen(this.parentNode)">
+      <span class="num">${String(i+1).padStart(2,'0')}</span>
+      <span style="font-size:20px">${ex.icon}</span>
+      <div class="card-title-wrap">
+        <div class="card-title">${ex.name}</div>
+        <div class="card-sub">${ex.vol} · ${restLabel}</div>
+      </div>
+      <span class="chev">▼</span>
+      <button class="check-btn" onclick="event.stopPropagation();toggleDone(this.closest('.card'))">✓</button>
+    </div>
+    <div class="card-body">
+      <div class="howto">${ex.howto}</div>
+      <div class="cues">
+        <div class="cues-title">KEY CUES</div>
+        ${ex.cues.map(c=>`<div class="cue">${c}</div>`).join('')}
+      </div>
+      <div class="tags">${ex.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      ${ex.knee?`<div class="knee-note">${ex.knee}</div>`:''}
+      ${ex.vid?`<a class="vid" href="${ex.vid.url}" target="_blank" rel="noopener">${ex.vid.label}</a>`:''}
+      ${ex.rest?`<button class="timer-btn" onclick="event.stopPropagation();startTimer(this,${ex.rest})">⏱ Start ${ex.rest}s rest</button>`:''}
+    </div>`;
+  cards.appendChild(card);
+});
+
+const TOTAL = document.querySelectorAll('[data-id]').length;
+
+function toggleOpen(card){ card.classList.toggle('open'); }
+
+function toggleDone(el){
+  el.classList.toggle('done');
+  if(el.classList.contains('card')) el.classList.remove('open');
+  save(); updateProgress();
+}
+
+function updateProgress(){
+  const done = document.querySelectorAll('[data-id].done').length;
+  document.getElementById('pfill').style.width = (done/TOTAL*100)+'%';
+  document.getElementById('ptext').textContent = done+' / '+TOTAL;
+  document.getElementById('finish').style.display = done===TOTAL ? 'block' : 'none';
+}
+
+function save(){
+  const done=[...document.querySelectorAll('[data-id].done')].map(e=>e.dataset.id);
+  try{ localStorage.setItem('phase3_done', JSON.stringify(done)); }catch(e){}
+}
+
+function load(){
+  try{
+    const done = JSON.parse(localStorage.getItem('phase3_done')||'[]');
+    done.forEach(id=>{
+      const el=document.querySelector(`[data-id="${id}"]`);
+      if(el) el.classList.add('done');
+    });
+  }catch(e){}
+  updateProgress();
+}
+
+function resetAll(){
+  document.querySelectorAll('[data-id].done').forEach(e=>e.classList.remove('done'));
+  save(); updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let activeTimer=null;
+function startTimer(btn,secs){
+  if(btn.dataset.running){ // cancel
+    clearInterval(activeTimer); delete btn.dataset.running;
+    btn.classList.remove('running'); btn.textContent=`⏱ Start ${secs}s rest`;
+    return;
+  }
+  if(activeTimer) clearInterval(activeTimer);
+  document.querySelectorAll('.timer-btn').forEach(b=>{if(b!==btn){delete b.dataset.running;b.classList.remove('running','done-timer');const m=b.textContent.match(/(\d+)s rest/);}});
+  let left=secs;
+  btn.dataset.running='1'; btn.classList.add('running'); btn.classList.remove('done-timer');
+  btn.textContent=`⏸ ${left}s — tap to cancel`;
+  activeTimer=setInterval(()=>{
+    left--;
+    if(left<=0){
+      clearInterval(activeTimer); activeTimer=null;
+      delete btn.dataset.running;
+      btn.classList.remove('running'); btn.classList.add('done-timer');
+      btn.textContent='✅ Rest done — next exercise!';
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+      setTimeout(()=>{btn.classList.remove('done-timer');btn.textContent=`⏱ Start ${secs}s rest`;},4000);
+    } else {
+      btn.textContent=`⏸ ${left}s — tap to cancel`;
+    }
+  },1000);
+}
+
+load();
+</script>
+</body>
+</html>
